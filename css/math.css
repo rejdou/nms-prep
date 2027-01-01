@@ -1,0 +1,56 @@
+.katex { font-size: calc(1.21em * var(--math-scale)); color: inherit; }
+.math-inline { white-space: normal; }
+.math-display {
+  position: relative; background: var(--formula-bg); border: 1px solid var(--formula-border); border-radius: var(--radius-small);
+  padding: 12px 16px; margin: 16px 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; max-width: 100%;
+}
+.math-tex { width: max-content; min-width: 100%; text-align: center; }
+.math-display .katex-display { margin: 0; }
+.math-display .katex { font-size: calc(1.15em * var(--math-scale)); }
+.math-display.is-overflowing .katex-display { text-align: left; }
+.math-display.is-overflowing:not(.at-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), rgba(0,0,0,.25)); mask-image: linear-gradient(to right, #000 calc(100% - 28px), rgba(0,0,0,.25)); }
+.math-figure { margin: 16px 0; }
+.math-figure .math-display { margin: 0 0 6px; }
+.math-figure figcaption, .figure figcaption, .legend { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.math-source { font-family: var(--mono); color: var(--muted); font-size: 0.9em; white-space: pre-wrap; }
+.math-error { font-family: var(--mono); color: var(--bad); text-decoration: underline dotted; font-size: 0.9em; white-space: pre-wrap; }
+.legend { margin: -8px 0 0; }
+
+.table-wrap { overflow-x: auto; margin: 16px 0; max-width: 100%; border: 1px solid var(--border); border-radius: var(--radius-small); }
+.data-table { font-variant-numeric: tabular-nums; font-size: 15px; width: auto; min-width: 100%; }
+.data-table caption { caption-side: top; text-align: left; padding: 8px 12px; color: var(--muted); font-size: 14px; }
+.data-table th { background: var(--surface-2); color: var(--text); white-space: nowrap; }
+.data-table th, .data-table td { padding: 8px 12px; }
+.data-table tr:last-child td { border-bottom: 0; }
+.al-right { text-align: right; }
+.al-center { text-align: center; }
+
+.figure { margin: 16px 0; }
+.figure-open { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; max-width: 100%; border-radius: 8px; }
+.figure img { display: block; max-width: 100%; height: auto; }
+[data-theme="dark"] .figure img { background: #fff; padding: 8px; border-radius: 8px; }
+.figure figcaption { margin-top: 6px; }
+
+.code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-small); padding: 12px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+.code-block code { background: none; padding: 0; font-size: inherit; }
+
+.callout {
+  --c: var(--info); --cb: var(--info-soft); --cl: var(--info);
+  border-left: 4px solid var(--c); background: var(--cb); border-radius: var(--radius-small); padding: 12px 16px; margin: 16px 0; color: var(--text);
+}
+.callout-theorem { --c: var(--accent); --cb: var(--accent-soft); --cl: var(--accent); }
+.callout-formula { --c: var(--formula-border); --cb: var(--formula-bg); --cl: var(--accent); }
+.callout-example { --c: var(--example-border); --cb: var(--example-bg); --cl: var(--muted); }
+.callout-warning { --c: var(--warn); --cb: var(--warn-soft); --cl: var(--warn); }
+.callout-summary { --c: var(--ok); --cb: var(--ok-soft); --cl: var(--ok); }
+.callout-label { color: var(--cl); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 6px; }
+.callout-body > :last-child { margin-bottom: 0; }
+.callout-formula .math-display { background: transparent; border: 0; margin: 8px 0; padding: 4px 0; }
+.callout-formula .legend { margin-top: 4px; }
+.callout-result { margin-top: 8px; }
+.callout-result > span[aria-hidden] { color: var(--ok); font-weight: 700; }
+.callout-details > summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.steps { padding-left: 1.5em; margin: 8px 0; }
+.steps > li { margin-bottom: 8px; }
+.steps > li > :last-child { margin-bottom: 0; }
+.steps p { margin-bottom: 6px; }

@@ -1,0 +1,102 @@
+:root {
+  color-scheme: light;
+
+  /* surfaces & text */
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --text: #1a2030;
+  --muted: #4f5a6b;
+  --border: #d9dde5;
+  --border-strong: #7d8798;
+
+  /* accent */
+  --accent: #2f4fb3;
+  --accent-hover: #243f96;
+  --accent-soft: #e7ecfb;
+  --on-accent: #ffffff;
+
+  /* feedback */
+  --ok: #166b3a;
+  --ok-soft: #e2f3e8;
+  --bad: #b3261e;
+  --bad-soft: #fdebea;
+  --warn: #7a5200;
+  --warn-soft: #fff3d6;
+  --info: #0f5f8a;
+  --info-soft: #e3f1f9;
+
+  /* math & examples */
+  --formula-bg: #f3f5fb;
+  --formula-border: #c9d2ea;
+  --example-bg: #f7f6f2;
+  --example-border: #d8d2c2;
+  --code-bg: #f4f5f8;
+
+  /* type */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+  --math-scale: 1;            /* 1 | 1.15 | 1.3 from settings */
+
+  /* spacing & shape */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow: 0 1px 2px rgba(20, 25, 40, 0.06), 0 4px 14px rgba(20, 25, 40, 0.05);
+
+  /* layout */
+  --sidebar-w: 232px;
+  --content-max: 1180px;
+  --reading-max: 72ch;
+  --question-max: 760px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f131a;
+  --surface: #171c25;
+  --surface-2: #212835;
+  --text: #e8ecf3;
+  --muted: #aab4c4;
+  --border: #2e3746;
+  --border-strong: #6b7789;
+
+  --accent: #9db4ff;
+  --accent-hover: #b9c8ff;
+  --accent-soft: #1f2a4a;
+  --on-accent: #0d1530;
+
+  --ok: #74d99f;
+  --ok-soft: #14301f;
+  --bad: #ff9a92;
+  --bad-soft: #3d1d1b;
+  --warn: #f0c465;
+  --warn-soft: #362a0e;
+  --info: #86c8f0;
+  --info-soft: #12293a;
+
+  --formula-bg: #141a26;
+  --formula-border: #34405a;
+  --example-bg: #1c1f24;
+  --example-border: #3d3f45;
+  --code-bg: #12171f;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 1099px) { :root { --sidebar-w: 200px; } }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
