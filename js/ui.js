@@ -423,7 +423,7 @@
 
   function groups(topics) {
     var out = [];
-    var order = ['numerika', 'statistika', null];
+    var order = ['numerika', 'statistika', 'bonus', null];
     order.forEach(function (p) {
       var list = topics.filter(function (t) { return t.part === p; });
       if (list.length) out.push({ part: p, label: p ? window.NMSContent.PARTS[p] : 'Ostatné', topics: list });
@@ -431,7 +431,7 @@
     return out;
   }
 
-  function topicName(t) { return t.number + ' · ' + t.title; }
+  function topicName(t) { return t.part === 'bonus' ? t.title : t.number + ' · ' + t.title; }
   function theoryHref(t, section) { return '#/teoria/' + encodeURIComponent(t.id) + (section ? '?sekcia=' + encodeURIComponent(section) : ''); }
   function practiceHref(t) { return '#/precvicovanie?tema=' + encodeURIComponent(t.id); }
   function readBadge(t) {

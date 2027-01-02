@@ -4,7 +4,7 @@
 
   function attemptTopics(a) {
     var ids = (a.config && a.config.topics) || [];
-    var all = NMS.data.topics;
+    var all = NMS.data.topics.filter(function (t) { return t.part !== 'bonus'; });
     if (!ids.length || ids.length >= all.length) return 'Celý semester';
     var names = ids.map(function (id) { var t = NMS.data.byTopic[id]; return t ? t.shortTitle : null; }).filter(Boolean);
     return names.length > 2 ? names.slice(0, 2).join(', ') + ' +' + (names.length - 2) : names.join(', ');
@@ -36,7 +36,7 @@
     main.appendChild(h('div', { class: 'grid-2' }, cont,
       ui.card('', h('p', { class: 'eyebrow' }, 'TEST NANEČISTO'), h('p', null, 'Vyskúšaj si test z vybraných tém.'), ui.link('Spustiť test', '#/test'))));
 
-    var withTheory = data.topics.filter(function (t) { return t.theory.length; });
+    var withTheory = data.topics.filter(function (t) { return t.theory.length && t.part !== 'bonus'; });
     var read = withTheory.filter(function (t) { return st.theoryRead[t.id]; }).length;
     var concept = ui.stats(ui.byKind(data.questions, 'concept'));
     var calc = ui.stats(ui.byKind(data.questions, 'calculation'));
@@ -62,8 +62,8 @@
           return h('tr', null,
             h('th', { scope: 'row', class: 'cell-title' }, ui.topicName(t)),
             h('td', { 'data-label': 'Teória' }, ui.readBadge(t)),
-            h('td', { 'data-label': 'Otázky', class: 'num' }, c.total ? ui.fmtPct(c.pct) : ui.badge('Pripravuje sa')),
-            h('td', { 'data-label': 'Výpočty', class: 'num' }, k.total ? ui.fmtPct(k.pct) : ui.badge('Pripravuje sa')),
+            h('td', { 'data-label': 'Otázky', class: 'num' }, c.total ? ui.fmtPct(c.pct) : (t.part === 'bonus' ? '—' : ui.badge('Pripravuje sa'))),
+            h('td', { 'data-label': 'Výpočty', class: 'num' }, k.total ? ui.fmtPct(k.pct) : (t.part === 'bonus' ? '—' : ui.badge('Pripravuje sa'))),
             h('td', { 'data-label': 'Videné úlohy' }, all.total ? ui.bar(ui.pct(all.seen, all.total), 'Videné úlohy: ' + t.shortTitle) : '—'),
             h('td', { class: 'cell-actions' },
               t.theory.length ? ui.link('Otvoriť tému', ui.theoryHref(t), 'ghost', { 'aria-label': 'Otvoriť tému ' + t.title }) : null,

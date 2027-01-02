@@ -113,7 +113,7 @@
       main.appendChild(ui.card('', h('h1', null, 'Téma sa nenašla.'), ui.link('Späť na teóriu', '#/teoria')));
       return { title: 'Téma sa nenašla' };
     }
-    main.appendChild(h('nav', { class: 'breadcrumb', 'aria-label': 'Navigačná cesta' }, h('a', { href: '#/teoria' }, 'Teória'), ' / ' + t.number + ' ' + t.shortTitle));
+    main.appendChild(h('nav', { class: 'breadcrumb', 'aria-label': 'Navigačná cesta' }, h('a', { href: '#/teoria' }, 'Teória'), ' / ' + (t.part === 'bonus' ? t.shortTitle : t.number + ' ' + t.shortTitle)));
     if (!t.theory.length) {
       main.appendChild(ui.card('', h('h1', null, ui.topicName(t)), h('p', null, 'Teória k tejto téme sa ešte pripravuje.'),
         t.questions.length ? ui.link('Precvičiť túto tému', ui.practiceHref(t), 'primary') : null));

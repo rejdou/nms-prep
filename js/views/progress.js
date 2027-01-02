@@ -16,7 +16,7 @@
     var lastAt = Math.max(all.lastAt, st.lastStudy ? st.lastStudy.at : 0, st.attempts[0] ? st.attempts[0].finishedAt : 0, Math.max.apply(null, readTimes.concat([0])));
     main.appendChild(h('p', { class: 'muted' }, 'Naposledy si sa učil: ' + ui.relDate(lastAt)));
 
-    var withTheory = data.topics.filter(function (t) { return t.theory.length; });
+    var withTheory = data.topics.filter(function (t) { return t.theory.length && t.part !== 'bonus'; });
     var read = withTheory.filter(function (t) { return st.theoryRead[t.id]; }).length;
     var c = ui.stats(ui.byKind(data.questions, 'concept'));
     var k = ui.stats(ui.byKind(data.questions, 'calculation'));
