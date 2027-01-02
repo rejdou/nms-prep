@@ -159,27 +159,45 @@
     var box = h('div', { class: 'test-view' });
     main.appendChild(box);
     var w = null;
+    var testId = t.id;
+    var displayed = t.current;
+
+    // Storage events replace the whole state; always write into the live test.
+    function sync() {
+      var live = store.state.activeTest;
+      if (live && live.id === testId) { t = live; return true; }
+      NMS.rerender();
+      return false;
+    }
     var wide = window.matchMedia('(min-width: 1100px)');
     var gridOpen = wide.matches;
     function onWide() { gridOpen = wide.matches; var s = box.querySelector('.test-side'); if (s) s.open = gridOpen; }
     wide.addEventListener('change', onWide);
 
     function go(i) {
+      if (!sync()) return;
       if (i < 0 || i >= t.items.length) return;
       t.current = i; store.save(); draw(true);
     }
-    function flag() { var it = t.items[t.current]; it.flagged = !it.flagged; store.save(); draw(false); var f = box.querySelector('.flag-btn'); if (f) f.focus(); }
+    function flag() {
+      if (!sync()) return;
+      if (t.current !== displayed || !t.items[displayed]) { draw(false); return; }
+      var it = t.items[displayed];
+      it.flagged = !it.flagged; store.save(); draw(false);
+      var f = box.querySelector('.flag-btn'); if (f) f.focus();
+    }
     function askSubmit() {
       var un = t.items.length - countAnswered(t);
       var fl = t.items.filter(function (it) { return it.flagged; }).length;
       ui.confirm('Odovzdať test?', h('div', null, h('p', null, 'Nezodpovedané úlohy: ' + un), h('p', null, 'Označené na kontrolu: ' + fl)), 'Odovzdať', 'Späť na test')
         .then(function (ok) {
-          if (!ok || !store.state.activeTest) return;
+          if (!ok || !store.state.activeTest || store.state.activeTest.id !== testId) return;
           var a = submit('submit');
           NMS.navigate('/test/vysledok/' + a.id);
         });
     }
     function enterNext() {
+      if (!sync()) return;
       for (var k = 1; k < t.items.length; k++) {
         var i = (t.current + k) % t.items.length;
         var q = qOf(t.items[i]);
@@ -190,6 +208,10 @@
     }
 
     function draw(focus) {
+      var live = store.state.activeTest;
+      if (live && live.id === testId) t = live;
+      displayed = t.current;
+      var index = displayed;
       ui.clear(box);
       var n = t.items.length;
       var it = t.items[t.current];
@@ -221,7 +243,12 @@
         h('ul', { class: 'legend-list' }, h('li', null, '▪ zodpovedaná'), h('li', null, '⚑ označená'), h('li', null, '▣ aktuálna')), counter);
       var card = h('section', { class: 'card question-card' });
       if (q) {
-        w = Q.widget(q, { value: it.answer, onChange: function (v) { it.answer = v; store.save(); paintGrid(); }, onEnter: enterNext });
+        w = Q.widget(q, { value: it.answer, onChange: function (v) {
+          if (!sync()) return;
+          var item = t.items[index];
+          if (!item || item.qid !== it.qid) { NMS.rerender(); return; }
+          item.answer = v; store.save(); paintGrid();
+        }, onEnter: enterNext });
         ui.append(card, [Q.badges(q), q.format === 'steps' ? h('p', { class: 'hint' }, 'Vypočítaj na papieri a zadaj výsledok.') : null, w.el]);
       } else { w = null; card.appendChild(h('p', null, 'Úloha už nie je v obsahu.')); }
       card.appendChild(h('div', { class: 'actions' }, ui.btn(it.flagged ? '⚑ Označená na kontrolu' : '⚑ Označiť na kontrolu', flag, null,
@@ -240,6 +267,8 @@
     }
 
     function onKey(e) {
+      var live = store.state.activeTest;
+      if (live && live.id === testId) t = live;
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
       var el = e.target;
       if (ui.isTyping(el)) return;

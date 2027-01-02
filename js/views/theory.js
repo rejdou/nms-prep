@@ -106,7 +106,7 @@
     if (focus) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
   }
 
-  function topic(main, id, query) {
+  function topic(main, id, query, navigation) {
     var data = NMS.data, store = window.NMSStore;
     var t = data.byTopic[id];
     if (!t) {
@@ -119,7 +119,7 @@
         t.questions.length ? ui.link('Precvičiť túto tému', ui.practiceHref(t), 'primary') : null));
       return { title: 'Teória · ' + t.shortTitle };
     }
-    store.study(ui.theoryHref(t), 'Teória · ' + t.shortTitle);
+    if (navigation) store.study(ui.theoryHref(t), 'Teória · ' + t.shortTitle);
 
     var tocItems = t.headings.map(function (x) { return { id: x.id, text: x.text, level: x.level }; });
     if (t.formulaSheet.length) tocItems.push({ id: '_vzorce', text: 'Vzorce', level: 2 });
@@ -183,13 +183,14 @@
     return {
       title: 'Teória · ' + t.shortTitle,
       after: sec ? function () { jump(sec, false); spy(); } : null,
+      sync: paintRead,
       cleanup: function () { window.removeEventListener('scroll', spy); wide.removeEventListener('change', onWide); }
     };
   }
 
-  NMS.views.theory = function (main, parts, query) {
+  NMS.views.theory = function (main, parts, query, navigation) {
     if (!parts[1]) return list(main);
     if (parts[1] === 'vzorce') return sheet(main);
-    return topic(main, parts[1], query);
+    return topic(main, parts[1], query, navigation);
   };
 })();

@@ -97,8 +97,9 @@
 
   window.addEventListener('storage', function (event) {
     if (event.key === KEY || event.key === null) {
+      var previous = state;
       state = load();
-      listeners.forEach(function (fn) { fn('external'); });
+      listeners.forEach(function (fn) { fn('external', previous); });
     }
   });
 

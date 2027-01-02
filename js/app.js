@@ -18,6 +18,8 @@
   var themeBtn = document.getElementById('theme-toggle');
   var settingsLink = document.getElementById('settings-link');
   var cleanup = null;
+  var syncView = null;
+  var readOnlyRender = false;
   var storageNoteHidden = false;
   var dark = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -63,10 +65,18 @@
     nav.appendChild(h('a', { href: '#/' + s.id, 'data-section': s.id, class: s.id === 'nastavenia' ? 'nav-settings' : null }, s.label));
   });
 
-  function render(keep) {
+  function render(keep, readOnly) {
     if (!NMS.data) return;
+    var previous = readOnlyRender;
+    readOnlyRender = !!readOnly;
+    try { draw(keep); }
+    finally { readOnlyRender = previous; }
+  }
+
+  function draw(keep) {
     var y = window.scrollY;
     if (cleanup) { cleanup(); cleanup = null; }
+    syncView = null;
     var r = parse();
     var id = r.parts[0] || '';
     var sec = SECTIONS.filter(function (s) { return s.id === id; })[0];
@@ -87,12 +97,13 @@
     var view = h('div', { class: 'view' });
     main.appendChild(view);
     var res;
-    if (valid) res = NMS.views[sec.view](view, r.parts, r.query) || {};
+    if (valid) res = NMS.views[sec.view](view, r.parts, r.query, !keep) || {};
     else {
       view.appendChild(ui.card('', h('h1', null, 'Stránka sa nenašla.'), ui.link('Na prehľad', '#/', 'primary')));
       res = { title: 'Stránka sa nenašla' };
     }
     cleanup = res.cleanup || null;
+    syncView = res.sync || null;
     document.title = (res.title || 'NMS príprava') + ' – NMS príprava';
     if (keep) window.scrollTo(0, y);
     else {
@@ -120,6 +131,8 @@
     if (!t.deadline) { setChip(NMS.testAnswered(t) + '/' + t.items.length); return; }
     var left = t.deadline - Date.now();
     if (left <= 0) {
+      // The interval timer handles timeout submissions; syncing another tab must not write.
+      if (readOnlyRender) return;
       var dlg = document.querySelector('dialog[open]');
       if (dlg) dlg.close();
       var a = NMS.submitTest('timeout');
@@ -130,7 +143,7 @@
       return;
     }
     setChip(ui.clock(left));
-    if (left <= 300000 && !t.warned) {
+    if (left <= 300000 && !t.warned && !readOnlyRender) {
       t.warned = true;
       store.save();
       ui.toast('Zostáva posledných 5 minút.');
@@ -144,9 +157,60 @@
   }
   NMS.tick = tick;
 
-  store.onChange(function (kind) {
+  function needsRender(prev, s) {
+    function changed() {
+      return Array.prototype.some.call(arguments, function (k) { return JSON.stringify(prev[k]) !== JSON.stringify(s[k]); });
+    }
+    function testContent(t) {
+      if (!t) return null;
+      return JSON.stringify([t.id, t.deadline, t.current, t.items]);
+    }
+    var a = prev.activeTest, b = s.activeTest;
+    var testChanged = (a ? a.id : null) !== (b ? b.id : null);
+    var p = parse().parts, id = p[0] || '';
+    if (id === '') {
+      function resume(st) {
+        if (st.activeTest) return 'test';
+        return st.lastStudy ? JSON.stringify([st.lastStudy.route, st.lastStudy.label]) : '';
+      }
+      return changed('theoryRead', 'questions', 'attempts') || resume(prev) !== resume(s);
+    }
+    if (id === 'postup') return changed('theoryRead', 'questions', 'attempts');
+    if (id === 'teoria') return !p[1] && changed('theoryRead');
+    if (id === 'precvicovanie') {
+      if (p[1] === 'kolo') return false;
+      return changed('practiceConfig', 'questions');
+    }
+    if (id === 'test') {
+      if (p[1] === 'riesenie') return testChanged || testContent(a) !== testContent(b);
+      if (p[1] === 'vysledok') {
+        function attempt(st) { return JSON.stringify(st.attempts.filter(function (x) { return x.id === p[2]; })); }
+        return attempt(prev) !== attempt(s);
+      }
+      if (testChanged) return true;
+      return changed('attempts', 'testConfig') || (a && b && (a.current !== b.current || a.items.length !== b.items.length));
+    }
+    if (id === 'nastavenia') return changed('prefs');
+    return false;
+  }
+
+  function readOnlyTick() {
+    var previous = readOnlyRender;
+    readOnlyRender = true;
+    try { tick(); }
+    finally { readOnlyRender = previous; }
+  }
+
+  store.onChange(function (kind, previous) {
     if (!NMS.data) return;
-    if (kind === 'external') { applyPrefs(); render(true); }
+    if (kind === 'external') {
+      applyPrefs();
+      if (needsRender(previous, store.state)) render(true, true);
+      else {
+        if (syncView) syncView();
+        readOnlyTick();
+      }
+    }
     else if (store.state.activeTest && !store.state.activeTest.deadline) tick();
     else if (!store.state.activeTest) chip.hidden = true;
   });

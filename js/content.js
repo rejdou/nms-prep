@@ -3,7 +3,7 @@
 (function (global) {
   'use strict';
 
-  var PARTS = { numerika: 'Numerické metódy', statistika: 'Pravdepodobnosť a štatistika', bonus: 'Bonus' };
+  var PARTS = { numerika: 'Numerické metódy', statistika: 'Pravdepodobnosť a štatistika' };
   var FORMATS = ['single', 'multi', 'numeric', 'steps', 'fill'];
   var KINDS = ['concept', 'calculation'];
   var BLOCKS = ['heading', 'text', 'list', 'math', 'callout', 'table', 'figure', 'code'];
@@ -175,7 +175,7 @@
       if (!isObj(t) || !ID.test(t.id || '') || t.id === 'vzorce') { bad(where, 'invalid id'); return; }
       if (topicIds[t.id]) { bad(where, 'duplicate topic id'); return; }
       if (!isStr(t.title)) { bad(where, 'title missing'); return; }
-      if (t.part && !PARTS[t.part]) bad(where, 'part must be numerika, statistika or bonus');
+      if (t.part && !PARTS[t.part]) bad(where, 'part must be numerika or statistika');
       topicIds[t.id] = true;
       var headings = [];
       var theory = Array.isArray(t.theory) ? t.theory : [];
